@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HogTrace: Field to Fork 🐷🌾🥓</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap');
+        
+        :root {
+            --farm-green: #4ade80;
+            --mud-brown: #854d0e;
+            --pork-pink: #fb7185;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', system-ui;
+            image-rendering: pixelated;
+        }
+        
+        .pixel-border {
+            border: 4px solid #854d0e;
+            box-shadow: 4px 4px 0 #422006;
+        }
+        
+        .farm-bg {
+            background: linear-gradient(#4ade80, #166534);
+            background-image: 
+                linear-gradient(rgba(133, 77, 14, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(133, 77, 14, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .stat-card {
+            transition: transform 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .pig {
+            font-size: 3rem;
+            animation: oink 2s infinite;
+        }
+        
+        @keyframes oink {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+        
+        .nav-tab {
+            transition: all 0.1s ease;
+        }
+        
+        .nav-tab.active {
+            background-color: #854d0e;
+            color: white;
+            border-bottom: 4px solid #422006;
+        }
+        
+        .log-entry {
+            font-size: 0.75rem;
+            border-left: 3px solid #854d0e;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .pixel-button {
+            image-rendering: pixelated;
+            box-shadow: 3px 3px 0 #422006;
+            transition: all 0.1s;
+        }
+        
+        .pixel-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #422006;
+        }
+    </style>
+</head>
+<body class="bg-[#166534] text-[#854d0e] min-h-screen">
+    <!-- Header -->
+    <header class="bg-[#422006] text-white p-4 border-b-4 border-[#854d0e]">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="text-5xl">🐷</div>
+                <div>
+                    <h1 class="text-4xl font-bold tracking-wider">HOGTRACE</h1>
+                    <p class="text-[#4ade80] text-sm -mt-1">FIELD TO FORK</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-sm">
+                <div class="bg-[#854d0e] px-4 py-2 rounded pixel-border">
+                    <span class="text-[#4ade80]">WEEK</span> 
+                    <span id="week" class="font-bold text-xl">1</span>
+                </div>
+                <div class="bg-[#854d0e] px-4 py-2 rounded pixel-border flex items-center gap-2">
+                    <i class="fas fa-dollar-sign text-[#4ade80]"></i>
+                    <span id="money" class="font-bold text-xl">10000</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto p-4">
+        <!-- Navigation -->
+        <div class="flex flex-wrap gap-2 mb-6 border-b-4 border-[#854d0e] pb-2">
+            <button onclick="showSection('dashboard')" class="nav-tab active px-6 py-3 bg-[#854d0e] text-white font-bold pixel-button flex items-center gap-2" id="tab-dashboard">
+                <i class="fas fa-home"></i> <span>DASHBOARD</span>
+            </button>
+            <button onclick="showSection('fields')" class="nav-tab px-6 py-3 bg-[#4ade80] hover:bg-[#166534] text-[#422006] font-bold pixel-button flex items-center gap-2" id="tab-fields">
+                <i class="fas fa-seedling"></i> <span>FIELDS</span>
+            </button>
+            <button onclick="showSection('hogs')" class="nav-tab px-6 py-3 bg-[#4ade80] hover:bg-[#166534] text-[#422006] font-bold pixel-button flex items-center gap-2" id="tab-hogs">
+                <i class="fas fa-piggy-bank"></i> <span>HOGS</span>
+            </button>
+            <button onclick="showSection('process')" class="nav-tab px-6 py-3 bg-[#4ade80] hover:bg-[#166534] text-[#422006] font-bold pixel-button flex items-center gap-2" id="tab-process">
+                <i class="fas fa-cut"></i> <span>PROCESS</span>
+            </button>
+            <button onclick="showSection('market')" class="nav-tab px-6 py-3 bg-[#4ade80] hover:bg-[#166534] text-[#422006] font-bold pixel-button flex items-center gap-2" id="tab-market">
+                <i class="fas fa-store"></i> <span>MARKET</span>
+            </button>
+        </div>
+
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard" class="section active">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Stats Cards -->
+                <div class="stat-card bg-white pixel-border p-5 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm text-[#854d0e]/70">TOTAL HOGS</div>
+                            <div id="total-hogs" class="text-5xl font-bold text-[#422006]">12</div>
+                        </div>
+                        <div class="text-6xl opacity-20">🐷</div>
+                    </div>
+                    <div class="mt-3 text-xs flex items-center gap-1 text-[#166534]">
+                        <i class="fas fa-arrow-trend-up"></i> 
+                        <span>+3 this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card bg-white pixel-border p-5 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm text-[#854d0e]/70">AVG PIG WEIGHT</div>
+                            <div id="avg-weight" class="text-5xl font-bold text-[#422006]">187 <span class="text-2xl">lbs</span></div>
+                        </div>
+                        <div class="text-6xl opacity-20">⚖️</div>
+                    </div>
+                    <div class="mt-3 text-xs text-[#166534]">Target: 250 lbs</div>
+                </div>
+                
+                <div class="stat-card bg-white pixel-border p-5 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm text-[#854d0e]/70">FEED STOCK</div>
+                            <div id="feed-stock" class="text-5xl font-bold text-[#422006]">2.4 <span class="text-2xl">tons</span></div>
+                        </div>
+                        <div class="text-6xl opacity-20">🌾</div>
+                    </div>
+                    <div class="mt-3 text-xs flex items-center gap-1">
+                        <span class="text-red-600">Low!</span> 
+                        <span class="text-[#854d0e]/60">Plant more corn</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card bg-white pixel-border p-5 rounded">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm text-[#854d0e]/70">FARM VALUE</div>
+                            <div id="farm-value" class="text-5xl font-bold text-[#422006]">$42.8k</div>
+                        </div>
+                        <div class="text-6xl opacity-20">🏆</div>
+                    </div>
+                    <div class="mt-3 text-xs text-[#166534]">+12% this season</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Log -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="lg:col-span-2 bg-white pixel-border p-5 rounded">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-xl">QUICK ACTIONS</h3>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="advanceWeek()" 
+                                class="pixel-button bg-[#4ade80] hover:bg-[#166534] text-[#422006] font-bold py-4 px-4 rounded flex flex-col items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-forward text-2xl"></i>
+                            <span>ADVANCE 1 WEEK</span>
+                        </button>
+                        
+                        <button onclick="buyPiglets()" 
+                                class="pixel-button bg-[#fb7185] hover:bg-[#be123c] text-white font-bold py-4 px-4 rounded flex flex-col items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-plus text-2xl"></i>
+                            <span>BUY 5 PIGLETS ($800)</span>
+                        </button>
+                        
+                        <button onclick="showSection('fields');" 
+                                class="pixel-button bg-[#854d0e] hover:bg-[#422006] text-white font-bold py-4 px-4 rounded flex flex-col items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-seedling text-2xl"></i>
+                            <span>MANAGE FIELDS</span>
+                        </button>
+                        
+                        <button onclick="sellAllHogs()" 
+                                class="pixel-button bg-[#422006] hover:bg-black text-white font-bold py-4 px-4 rounded flex flex-col items-center justify-center gap-2 text-sm">
+                            <i class="fas fa-dollar-sign text-2xl"></i>
+                            <span>SELL MATURE HOGS</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white pixel-border p-5 rounded">
+                    <h3 class="font-bold text-xl mb-3 flex items-center gap-2">
+                        <i class="fas fa-scroll"></i> 
+                        <span>FARM LOG</span>
+                    </h3>
+                    <div id="log" class="h-48 overflow-y-auto text-xs space-y-2 pr-2 custom-scroll">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FIELDS SECTION -->
+        <div id="fields" class="section">
+            <div class="bg-white pixel-border p-6 rounded mb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">🌾 YOUR FIELDS</h2>
+                    <div class="text-sm">10 plots available • 4 in use</div>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="fields-grid">
+                    <!-- Populated dynamically by JS -->
+                </div>
+                
+                <div class="mt-6 p-4 bg-[#166534]/10 rounded">
+                    <h4 class="font-bold mb-2">PLANT NEW CROP</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="plantCrop(0, 'corn')" class="pixel-button px-4 py-2 bg-yellow-600 text-white text-sm rounded">🌽 Corn (Feed)</button>
+                        <button onclick="plantCrop(0, 'soy')" class="pixel-button px-4 py-2 bg-green-700 text-white text-sm rounded">🫘 Soybeans</button>
+                        <button onclick="plantCrop(0, 'pasture')" class="pixel-button px-4 py-2 bg-[#4ade80] text-[#422006] text-sm rounded">🌿 Pasture Grass</button>
+                    </div>
+                    <p class="text-xs mt-2 text-[#854d0e]/70">Click a plot first, then choose crop. Corn is best for pig feed.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOGS SECTION -->
+        <div id="hogs" class="section">
+            <div class="bg-white pixel-border p-6 rounded">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">🐷 YOUR HOG HERD</h2>
+                    <div>
+                        <span class="text-sm">Herd Health: </span>
+                        <span id="herd-health" class="font-bold text-[#4ade80]">92%</span>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b-2 border-[#854d0e]">
+                                <th class="text-left py-2">ID</th>
+                                <th class="text-left">Breed</th>
+                                <th class="text-center">Age (wks)</th>
+                                <th class="text-center">Weight (lbs)</th>
+                                <th class="text-center">Health</th>
+                                <th class="text-center">Happiness</th>
+                                <th class="text-center">Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="hogs-table" class="divide-y">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-4 flex gap-3">
+                    <button onclick="buyPiglets()" class="pixel-button bg-[#fb7185] text-white px-6 py-3 rounded font-bold flex items-center gap-2">
+                        <i class="fas fa-plus"></i> BUY MORE PIGLETS
+                    </button>
+                    <button onclick="feedAllHogs()" class="pixel-button bg-[#854d0e] text-white px-6 py-3 rounded font-bold flex items-center gap-2">
+                        <i class="fas fa-wheat-awn"></i> FEED ALL HOGS
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROCESS SECTION -->
+        <div id="process" class="section">
+            <div class="bg-white pixel-border p-6 rounded">
+                <h2 class="text-2xl font-bold mb-4">🔪 PROCESSING SHED</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold mb-3">Ready for Processing (Mature Hogs)</h4>
+                        <div id="ready-hogs" class="space-y-2 text-sm">
+                            <!-- JS populated -->
+                        </div>
+                        
+                        <button onclick="processHogs()" 
+                                class="mt-4 pixel-button w-full bg-red-700 hover:bg-red-800 text-white py-4 rounded font-bold flex items-center justify-center gap-3">
+                            <i class="fas fa-cut text-xl"></i>
+                            <span>PROCESS SELECTED HOGS</span>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-[#166534]/5 p-4 rounded">
+                        <h4 class="font-bold mb-2">Yield Preview</h4>
+                        <div class="text-sm space-y-1">
+                            <div class="flex justify-between"><span>Avg Carcass Yield:</span> <span class="font-bold">72%</span></div>
+                            <div class="flex justify-between"><span>Est. Meat per Hog:</span> <span class="font-bold">185 lbs</span></div>
+                            <div class="flex justify-between text-xs text-[#854d0e]/70"><span>Quality Bonus (from care):</span> <span>+8%</span></div>
+                        </div>
+                        <div class="mt-4 text-xs italic">"Every hog tells a story from field to fork. Treat them well for better yields."</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MARKET SECTION -->
+        <div id="market" class="section">
+            <div class="bg-white pixel-border p-6 rounded">
+                <h2 class="text-2xl font-bold mb-4">🥓 THE MARKET</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 border-2 border-[#854d0e] rounded">
+                        <div class="font-bold">Live Hogs</div>
+                        <div class="text-3xl font-bold my-1">$1.85 <span class="text-sm">/ lb</span></div>
+                        <div class="text-xs">Current market price</div>
+                        <button onclick="sellLiveHogs()" class="mt-3 w-full pixel-button bg-[#854d0e] text-white py-2 text-sm rounded">SELL LIVE</button>
+                    </div>
+                    
+                    <div class="p-4 border-2 border-[#854d0e] rounded">
+                        <div class="font-bold">Premium Pork Cuts</div>
+                        <div class="text-3xl font-bold my-1">$4.20 <span class="text-sm">/ lb</span></div>
+                        <div class="text-xs">Your processed meat</div>
+                        <button onclick="sellProcessed()" class="mt-3 w-full pixel-button bg-[#4ade80] text-[#422006] py-2 text-sm rounded">SELL PROCESSED</button>
+                    </div>
+                    
+                    <div class="p-4 border-2 border-[#854d0e] rounded">
+                        <div class="font-bold">Reputation</div>
+                        <div class="text-3xl font-bold my-1">72 <span class="text-sm">/ 100</span></div>
+                        <div class="text-xs">"Good local farm" • +15% price bonus</div>
+                        <div class="text-[10px] mt-1">Next level: 85 (Humane Certified)</div>
+                    </div>
+                </div>
+                
+                <div class="text-center text-sm text-[#854d0e]/70">
+                    Full market simulation coming in Phase 5. Currently simplified selling.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-xs text-[#854d0e]/60 py-6">
+        HogTrace v0.1 • Built with ❤️ in the hogtrace sandbox • Field to Fork since 2026
+    </footer>
+
+    <script>
+        // ===== GAME STATE =====
+        let gameState = {
+            week: 1,
+            money: 10000,
+            pigs: [],
+            fields: [],
+            processedMeat: 0,
+            log: [],
+            reputation: 72
+        };
+
+        // Initialize some starting pigs
+        function initGame() {
+            // Starting pigs
+            for (let i = 0; i < 8; i++) {
+                gameState.pigs.push({
+                    id: 100 + i,
+                    breed: "Yorkshire",
+                    ageWeeks: 8 + Math.floor(Math.random() * 6),
+                    weight: 80 + Math.floor(Math.random() * 40),
+                    health: 85 + Math.floor(Math.random() * 12),
+                    happiness: 80 + Math.floor(Math.random() * 15),
+                    status: "growing"
+                });
+            }
+            
+            // Starting fields (10 plots)
+            for (let i = 0; i < 10; i++) {
+                gameState.fields.push({
+                    id: i,
+                    type: i < 3 ? "corn" : (i < 5 ? "pasture" : "empty"),
+                    plantedWeek: i < 5 ? 1 : null,
+                    growth: i < 3 ? 65 : (i < 5 ? 40 : 0),
+                    soilHealth: 75 + Math.floor(Math.random() * 20)
+                });
+            }
+            
+            // Starting processed meat
+            gameState.processedMeat = 120;
+            
+            addLog("Welcome to HogTrace! Your farm is ready. Time to get those hogs growing.");
+            addLog("Pro tip: Good feed and care = better meat yields later.");
+            
+            updateUI();
+        }
+
+        function addLog(message) {
+            gameState.log.unshift({
+                week: gameState.week,
+                msg: message
+            });
+            if (gameState.log.length > 12) gameState.log.pop();
+        }
+
+        // ===== UI UPDATES =====
+        function updateUI() {
+            // Header
+            document.getElementById("week").textContent = gameState.week;
+            document.getElementById("money").textContent = gameState.money.toLocaleString();
+            
+            // Dashboard stats
+            const totalHogs = gameState.pigs.length;
+            document.getElementById("total-hogs").textContent = totalHogs;
+            
+            const avgWeight = totalHogs > 0 
+                ? Math.round(gameState.pigs.reduce((sum, p) => sum + p.weight, 0) / totalHogs) 
+                : 0;
+            document.getElementById("avg-weight").innerHTML = `${avgWeight} <span class="text-2xl">lbs</span>`;
+            
+            const feedStock = (gameState.fields.filter(f => f.type === "corn" && f.growth > 50).length * 0.6) + 1.2;
+            document.getElementById("feed-stock").innerHTML = `${feedStock.toFixed(1)} <span class="text-2xl">tons</span>`;
+            
+            document.getElementById("farm-value").textContent = `$${(gameState.money + (totalHogs * 180) + (gameState.processedMeat * 3)).toFixed(0)}k`;
+            
+            // Herd health
+            const avgHealth = totalHogs > 0 
+                ? Math.round(gameState.pigs.reduce((sum, p) => sum + p.health, 0) / totalHogs) 
+                : 0;
+            document.getElementById("herd-health").textContent = `${avgHealth}%`;
+            document.getElementById("herd-health").className = avgHealth > 80 ? "font-bold text-[#4ade80]" : "font-bold text-orange-600";
+            
+            // Update sections if visible
+            updateHogsTable();
+            updateFieldsGrid();
+            updateReadyHogs();
+            updateLog();
+        }
+
+        function updateLog() {
+            const logDiv = document.getElementById("log");
+            logDiv.innerHTML = "";
+            
+            gameState.log.forEach(entry => {
+                const div = document.createElement("div");
+                div.className = "log-entry pl-3 py-1";
+                div.innerHTML = `<span class="text-[#854d0e]/50">W${entry.week}</span> ${entry.msg}`;
+                logDiv.appendChild(div);
+            });
+        }
+
+        function updateHogsTable() {
+            const tbody = document.getElementById("hogs-table");
+            tbody.innerHTML = "";
+            
+            if (gameState.pigs.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="8" class="py-8 text-center text-[#854d0e]/50">No hogs yet. Buy some piglets!</td>`;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            gameState.pigs.forEach((pig, index) => {
+                const row = document.createElement("tr");
+                row.className = "hover:bg-[#166534]/5";
+                
+                const statusColor = pig.status === "ready" ? "text-[#4ade80]" : "text-[#854d0e]";
+                
+                row.innerHTML = `
+                    <td class="py-3 font-mono">#${pig.id}</td>
+                    <td>${pig.breed}</td>
+                    <td class="text-center">${pig.ageWeeks}</td>
+                    <td class="text-center font-bold">${pig.weight}</td>
+                    <td class="text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <div class="w-12 bg-gray-200 h-2 rounded">
+                                <div class="h-2 rounded ${pig.health > 80 ? 'bg-[#4ade80]' : 'bg-orange-500'}" style="width: ${pig.health}%"></div>
+                            </div>
+                            <span class="text-xs w-8">${pig.health}</span>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <div class="w-12 bg-gray-200 h-2 rounded">
+                                <div class="h-2 rounded bg-[#fb7185]" style="width: ${pig.happiness}%"></div>
+                            </div>
+                            <span class="text-xs w-8">${pig.happiness}</span>
+                        </div>
+                    </td>
+                    <td class="text-center"><span class="${statusColor} font-bold">${pig.status.toUpperCase()}</span></td>
+                    <td>
+                        <button onclick="sellSinglePig(${index})" class="text-xs px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded">Sell</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateFieldsGrid() {
+            const grid = document.getElementById("fields-grid");
+            grid.innerHTML = "";
+            
+            gameState.fields.forEach((field, index) => {
+                const div = document.createElement("div");
+                div.className = `pixel-border p-3 rounded cursor-pointer hover:scale-[1.02] transition-all ${field.type === "empty" ? "bg-[#166534]/10" : "bg-white"}`;
+                div.onclick = () => selectField(index);
+                
+                let content = "";
+                
+                if (field.type === "empty") {
+                    content = `
+                        <div class="h-20 flex flex-col items-center justify-center text-center">
+                            <i class="fas fa-plus text-3xl text-[#854d0e]/40 mb-1"></i>
+                            <div class="text-xs">EMPTY PLOT #${field.id + 1}</div>
+                            <div class="text-[10px] text-[#854d0e]/50">Soil: ${field.soilHealth}%</div>
+                        </div>
+                    `;
+                } else if (field.type === "corn") {
+                    const progress = Math.min(100, field.growth);
+                    content = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">🌽 CORN</span>
+                                <span>${progress}%</span>
+                            </div>
+                            <div class="h-3 bg-yellow-200 rounded mb-2">
+                                <div class="h-3 bg-yellow-600 rounded" style="width: ${progress}%"></div>
+                            </div>
+                            <div class="text-[10px]">Plot #${field.id + 1} • Soil ${field.soilHealth}%</div>
+                        </div>
+                    `;
+                } else if (field.type === "pasture") {
+                    content = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">🌿 PASTURE</span>
+                            </div>
+                            <div class="text-center py-2">
+                                <i class="fas fa-grass text-3xl text-[#4ade80]"></i>
+                            </div>
+                            <div class="text-[10px]">Grazing ready • Soil ${field.soilHealth}%</div>
+                        </div>
+                    `;
+                } else if (field.type === "soy") {
+                    content = `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-bold">🫘 SOY</span>
+                                <span>${Math.min(100, field.growth)}%</span>
+                            </div>
+                            <div class="h-3 bg-green-200 rounded mb-2">
+                                <div class="h-3 bg-green-700 rounded" style="width: ${Math.min(100, field.growth)}%"></div>
+                            </div>
+                            <div class="text-[10px]">Plot #${field.id + 1}</div>
+                        </div>
+                    `;
+                }
+                
+                div.innerHTML = content;
+                grid.appendChild(div);
+            });
+        }
+
+        function updateReadyHogs() {
+            const container = document.getElementById("ready-hogs");
+            container.innerHTML = "";
+            
+            const readyPigs = gameState.pigs.filter(p => p.weight >= 220);
+            
+            if (readyPigs.length === 0) {
+                container.innerHTML = `<div class="text-sm text-[#854d0e]/60 py-4">No hogs ready yet. Keep feeding and raising them!</div>`;
+                return;
+            }
+            
+            readyPigs.forEach(pig => {
+                const div = document.createElement("div");
+                div.className = "flex justify-between items-center bg-white border border-[#854d0e] p-3 rounded text-sm";
+                div.innerHTML = `
+                    <div>
+                        <span class="font-mono">#${pig.id}</span> 
+                        <span class="font-bold">${pig.weight} lbs</span>
+                        <span class="text-xs ml-2">(${pig.health}% health)</span>
+                    </div>
+                    <div class="text-[#4ade80] text-xs">READY</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showSection(section) {
+            // Hide all
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => {
+                t.classList.remove('active', 'bg-[#854d0e]', 'text-white');
+                t.classList.add('bg-[#4ade80]', 'text-[#422006]');
+            });
+            
+            // Show target
+            document.getElementById(section).classList.add('active');
+            
+            const tab = document.getElementById(`tab-${section}`);
+            if (tab) {
+                tab.classList.add('active', 'bg-[#854d0e]', 'text-white');
+                tab.classList.remove('bg-[#4ade80]', 'text-[#422006]');
+            }
+            
+            // Refresh content
+            if (section === 'hogs') updateHogsTable();
+            if (section === 'fields') updateFieldsGrid();
+            if (section === 'process') updateReadyHogs();
+        }
+
+        // ===== GAME ACTIONS =====
+        function advanceWeek() {
+            gameState.week++;
+            
+            let events = [];
+            
+            // Simulate pig growth
+            gameState.pigs.forEach(pig => {
+                if (pig.status !== "processed") {
+                    // Growth based on feed/happiness
+                    const growthRate = 4.5 + (pig.happiness / 40);
+                    pig.weight = Math.min(320, pig.weight + Math.floor(growthRate));
+                    pig.ageWeeks++;
+                    
+                    // Health & happiness drift
+                    pig.health = Math.max(40, Math.min(100, pig.health + (Math.random() * 6 - 3)));
+                    pig.happiness = Math.max(30, Math.min(100, pig.happiness + (Math.random() * 8 - 4)));
+                    
+                    // Random events
+                    if (Math.random() < 0.08) {
+                        pig.health = Math.max(30, pig.health - 15);
+                        events.push(`#${pig.id} got a minor cold. Vet visit recommended.`);
+                    }
+                    
+                    if (pig.weight >= 220 && pig.status === "growing") {
+                        pig.status = "ready";
+                        events.push(`#${pig.id} reached market weight! Ready for processing.`);
+                    }
+                }
+            });
+            
+            // Field growth
+            gameState.fields.forEach(field => {
+                if (field.type !== "empty" && field.plantedWeek !== null) {
+                    field.growth = Math.min(100, field.growth + 18);
+                    
+                    if (field.growth >= 100 && field.type === "corn") {
+                        events.push(`Corn in plot #${field.id + 1} is ready to harvest!`);
+                    }
+                }
+            });
+            
+            // Random market / weather event
+            if (Math.random() < 0.25) {
+                const eventType = Math.floor(Math.random() * 3);
+                if (eventType === 0) {
+                    events.push("Feed prices spiked! Consider growing more yourself.");
+                    // Could deduct money but for prototype we just log
+                } else if (eventType === 1) {
+                    events.push("Beautiful weather this week — pigs are happier!");
+                    gameState.pigs.forEach(p => p.happiness = Math.min(100, p.happiness + 8));
+                } else {
+                    events.push("A neighbor offered to trade some soy for corn.");
+                }
+            }
+            
+            // Feed consumption
+            const feedUsed = gameState.pigs.length * 0.08;
+            if (feedUsed > 1.5) {
+                events.push(`Herd consumed ${feedUsed.toFixed(1)} tons of feed this week.`);
+            }
+            
+            // Add logs
+            events.forEach(e => addLog(e));
+            if (events.length === 0) addLog("Quiet week on the farm. Everyone is doing well.");
+            
+            // Auto-save simulation
+            updateUI();
+            
+            // Fun message
+            if (gameState.week % 4 === 0) {
+                addLog("Seasonal check-in: Your farm is looking strong!");
+            }
+        }
+
+        function buyPiglets() {
+            const cost = 800;
+            if (gameState.money < cost) {
+                alert("Not enough money! Need $" + cost);
+                return;
+            }
+            
+            gameState.money -= cost;
+            
+            for (let i = 0; i < 5; i++) {
+                gameState.pigs.push({
+                    id: 200 + Math.floor(Math.random() * 9000),
+                    breed: ["Yorkshire", "Duroc", "Hampshire"][Math.floor(Math.random() * 3)],
+                    ageWeeks: 3,
+                    weight: 25 + Math.floor(Math.random() * 10),
+                    health: 90 + Math.floor(Math.random() * 8),
+                    happiness: 85 + Math.floor(Math.random() * 10),
+                    status: "growing"
+                });
+            }
+            
+            addLog(`Bought 5 new piglets for $${cost}. They look healthy!`);
+            updateUI();
+        }
+
+        function feedAllHogs() {
+            if (gameState.pigs.length === 0) return;
+            
+            let fed = 0;
+            gameState.pigs.forEach(pig => {
+                if (pig.status !== "processed") {
+                    pig.happiness = Math.min(100, pig.happiness + 12);
+                    pig.health = Math.min(100, pig.health + 5);
+                    pig.weight = Math.min(320, pig.weight + 3);
+                    fed++;
+                }
+            });
+            
+            addLog(`Fed the entire herd (+happiness & health). ${fed} hogs happy!`);
+            updateUI();
+        }
+
+        function sellSinglePig(index) {
+            const pig = gameState.pigs[index];
+            if (!pig) return;
+            
+            const pricePerLb = pig.weight >= 220 ? 1.65 : 1.1;
+            const earnings = Math.floor(pig.weight * pricePerLb);
+            
+            gameState.money += earnings;
+            addLog(`Sold #${pig.id} (${pig.weight} lbs) for $${earnings}.`);
+            
+            gameState.pigs.splice(index, 1);
+            updateUI();
+        }
+
+        function sellAllHogs() {
+            const mature = gameState.pigs.filter(p => p.weight >= 180);
+            if (mature.length === 0) {
+                alert("No mature hogs ready to sell yet!");
+                return;
+            }
+            
+            let totalEarnings = 0;
+            mature.forEach(pig => {
+                const price = pig.weight * 1.55;
+                totalEarnings += Math.floor(price);
+            });
+            
+            gameState.money += totalEarnings;
+            gameState.pigs = gameState.pigs.filter(p => p.weight < 180);
+            
+            addLog(`Sold ${mature.length} mature hogs for $${totalEarnings}!`);
+            updateUI();
+        }
+
+        function sellLiveHogs() {
+            const mature = gameState.pigs.filter(p => p.weight >= 200);
+            if (mature.length === 0) {
+                alert("No hogs heavy enough for live sale.");
+                return;
+            }
+            
+            let earnings = 0;
+            mature.forEach(p => {
+                earnings += Math.floor(p.weight * 1.4);
+            });
+            
+            gameState.money += earnings;
+            gameState.pigs = gameState.pigs.filter(p => p.weight < 200);
+            
+            addLog(`Sold ${mature.length} live hogs at market for $${earnings}.`);
+            updateUI();
+        }
+
+        function sellProcessed() {
+            if (gameState.processedMeat <= 0) {
+                alert("No processed meat in inventory yet. Process some hogs first!");
+                return;
+            }
+            
+            const earnings = Math.floor(gameState.processedMeat * 3.8);
+            gameState.money += earnings;
+            
+            addLog(`Sold ${gameState.processedMeat} lbs of premium pork cuts for $${earnings}! (+reputation)`);
+            gameState.processedMeat = 0;
+            gameState.reputation = Math.min(100, gameState.reputation + 5);
+            
+            updateUI();
+        }
+
+        let selectedFieldIndex = null;
+
+        function selectField(index) {
+            selectedFieldIndex = index;
+            const field = gameState.fields[index];
+            
+            // Simple feedback
+            const msg = field.type === "empty" 
+                ? `Plot #${index + 1} selected. Ready to plant!` 
+                : `Plot #${index + 1} has ${field.type}. Growth: ${field.growth}%`;
+            
+            // Temporary highlight or just log for now
+            addLog(msg);
+            
+            // If it has crop ready, offer harvest
+            if (field.growth >= 95 && (field.type === "corn" || field.type === "soy")) {
+                if (confirm(`Harvest the ${field.type} in plot #${index + 1}?`)) {
+                    harvestField(index);
+                }
+            }
+        }
+
+        function plantCrop(fieldIndex, cropType) {
+            if (selectedFieldIndex === null) {
+                alert("Click on an empty plot first to select it!");
+                return;
+            }
+            
+            const field = gameState.fields[selectedFieldIndex];
+            
+            if (field.type !== "empty") {
+                alert("This plot already has something growing. Harvest it first or choose another.");
+                return;
+            }
+            
+            field.type = cropType;
+            field.plantedWeek = gameState.week;
+            field.growth = 5;
+            
+            const cropName = cropType === "corn" ? "corn" : cropType === "soy" ? "soybeans" : "pasture";
+            addLog(`Planted ${cropName} in plot #${selectedFieldIndex + 1}.`);
+            
+            selectedFieldIndex = null;
+            updateFieldsGrid();
+        }
+
+        function harvestField(index) {
+            const field = gameState.fields[index];
+            if (!field || field.growth < 80) return;
+            
+            let yieldAmount = 0;
+            let msg = "";
+            
+            if (field.type === "corn") {
+                yieldAmount = Math.floor(1.8 + (field.soilHealth / 50));
+                msg = `Harvested ${yieldAmount} tons of corn! Great feed for the hogs.`;
+                // Add to feed conceptually
+            } else if (field.type === "soy") {
+                yieldAmount = Math.floor(1.2 + (field.soilHealth / 60));
+                msg = `Harvested ${yieldAmount} tons of soybeans.`;
+            } else if (field.type === "pasture") {
+                msg = "Pasture grazed down. Soil improved slightly.";
+                field.soilHealth = Math.min(100, field.soilHealth + 8);
+            }
+            
+            // Reset plot
+            field.type = "empty";
+            field.growth = 0;
+            field.plantedWeek = null;
+            
+            addLog(msg);
+            updateFieldsGrid();
+            updateUI();
+        }
+
+        function processHogs() {
+            const readyPigs = gameState.pigs.filter(p => p.weight >= 220);
+            
+            if (readyPigs.length === 0) {
+                alert("No hogs at market weight yet (need 220+ lbs).");
+                return;
+            }
+            
+            let totalMeat = 0;
+            let totalValue = 0;
+            
+            readyPigs.forEach(pig => {
+                const carcassYield = 0.72 + (pig.health / 400) + (pig.happiness / 500); // bonus from care
+                const meatFromPig = Math.floor(pig.weight * carcassYield);
+                totalMeat += meatFromPig;
+                totalValue += meatFromPig * 2.1; // internal value
+            });
+            
+            // Remove processed pigs
+            gameState.pigs = gameState.pigs.filter(p => p.weight < 220);
+            
+            gameState.processedMeat += totalMeat;
+            
+            addLog(`Processed ${readyPigs.length} hogs into ${totalMeat} lbs of premium pork! (+$${Math.floor(totalValue)} value)`);
+            
+            updateUI();
+            showSection('process'); // refresh
+        }
+
+        // Keyboard support
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "/") {
+                e.preventDefault();
+                advanceWeek();
+            }
+            if (e.key.toLowerCase() === "b") {
+                buyPiglets();
+            }
+        });
+
+        // Boot the game
+        window.onload = function() {
+            initGame();
+            
+            // Easter egg hint
+            setTimeout(() => {
+                const log = document.getElementById("log");
+                if (log) {
+                    // Already has welcome messages
+                }
+            }, 800);
+            
+            // Initial tip
+            console.log("%c[HogTrace] Press / to advance week quickly. B to buy piglets.", "color:#854d0e");
+        };
+        
+        // Make some functions global for console tinkering (dev mode)
+        window.HogTrace = { gameState, advanceWeek, buyPiglets };
+    </script>
+</body>
+</html>
